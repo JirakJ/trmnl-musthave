@@ -51,7 +51,7 @@ def device_log_entries(raw: bytes) -> list[str]:
     text = raw.decode("utf-8", "replace")
     try:
         entries = json.loads(text)["logs"]
-    except (ValueError, TypeError, KeyError):
+    except (ValueError, TypeError, KeyError, RecursionError):
         return [text]
     if not isinstance(entries, list) or not entries:
         return [text]

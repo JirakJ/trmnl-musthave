@@ -255,3 +255,5 @@ def test_device_log_that_is_not_the_expected_shape_is_logged_whole():
     assert device_log_entries(b'{"log":1}') == ['{"log":1}']
     assert device_log_entries(b'{"logs":[]}') == ['{"logs":[]}']
     assert device_log_entries(b"\xff\xfe") == ["\ufffd\ufffd"]
+    nested = b"[" * 100_000
+    assert device_log_entries(nested) == [nested.decode()]
