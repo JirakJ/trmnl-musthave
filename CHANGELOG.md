@@ -4,6 +4,11 @@ All notable changes to the trmnl-musthave server. Format: Keep a Changelog, vers
 
 ## [Unreleased]
 
+## [1.7.4] - 2026-12-01
+
+### Fixed
+- **deploy**: installing changed requirements looked for `uv` only on the non-interactive ssh `PATH`, which has no `~/.local/bin`. It fell back to `python -m pip`, which a `uv venv` does not have, so the v1.7.3 deploy failed and rolled back. `uv` is now also looked up in `~/.local/bin` and `~/.cargo/bin`. Found while deploying v1.7.3 to the Raspberry Pi.
+
 ## [1.7.3] - 2026-12-01
 
 ### Fixed
@@ -98,7 +103,8 @@ All ten backlog issues (#8–#17). Package version in `musthave.__version__`, sh
 - Legacy BYOS server (`/api/setup`, `/api/display`, `/api/log`, `/screens/<name>`) compatible with the stock TRMNL firmware.
 - Collector for weather (Open-Meteo), Kick and Twitch live status without developer applications; Liquid templates for the four TRMNL layouts; TRMNL cloud push (webhook or authenticated data endpoint).
 
-[Unreleased]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.3...HEAD
+[Unreleased]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.4...HEAD
+[1.7.4]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.3...v1.7.4
 [1.7.3]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.0...v1.7.1
