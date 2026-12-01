@@ -3,7 +3,7 @@
 
 Shell napodobuje TRMNL OG (classes + CSS proměnné z GET /api/models, model og_png).
 
-Spuštění: uv run --with python-liquid preview/render.py [--layout full] [--data preview/sample.json]
+Spuštění: uv run --with 'python-liquid<3' preview/render.py [--layout full] [--data preview/sample.json]
 Výsledek otevři v prohlížeči v okně 800x480 (nebo screenshot přes Chrome).
 """
 

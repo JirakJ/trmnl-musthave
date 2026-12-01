@@ -49,3 +49,37 @@ def test_template_has_no_emoji(layout):
 def test_template_shows_countdowns(layout):
     src = (TEMPLATES / f"{layout}.liquid").read_text(encoding="utf-8")
     assert "for event in countdowns" in src
+
+
+SCENARIOS = sorted((TEMPLATES.parent / "preview" / "scenarios").glob("*.json"))
+
+
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda p: p.stem)
+def test_every_scenario_renders_in_every_layout(layout, scenario):
+    """Skutečný Liquid render: chyba v šabloně jinak zmrazí obrazovku na posledním snímku (serve drží last frame)."""
+    pytest.importorskip("liquid")
+    import json
+
+    from musthave.screen import render_markup
+
+    assert render_markup(json.loads(scenario.read_text(encoding="utf-8")), layout).strip()
+
+
+@pytest.mark.parametrize("alert, expected, high", [
+    ({"ok": False, "src": "ČHMÚ"}, "Výstrahy ČHMÚ nedostupné", False),          # výpadek ČHMÚ: pruh bez `level`
+    ({"ok": True, "count": 0, "src": "ČHMÚ"}, "Bez platné výstrahy", False),     # show_none: pruh bez `level`
+    ({"ok": True, "count": 1, "level": 2, "label": "nízký", "event": "Mráz", "valid": "do 10:00", "src": "ČHMÚ"}, "Mráz", False),
+    ({"ok": True, "count": 1, "level": 3, "label": "vysoký", "event": "Vichřice", "valid": "do 10:00", "src": "ČHMÚ"}, "Vichřice", True),
+])
+def test_alert_strip_without_level_does_not_break_the_render(alert, expected, high):
+    """python-liquid 2.3.1 na `nil >= 3` vyhazuje LiquidTypeError; pruh bez úrovně nesmí shodit celý render."""
+    pytest.importorskip("liquid")
+    import json
+
+    from musthave.screen import render_markup
+
+    payload = json.loads((TEMPLATES.parent / "preview" / "scenarios" / "default.json").read_text(encoding="utf-8"))
+    html = render_markup({**payload, "alert": alert}, "full")
+    assert expected in html
+    assert ('class="mh-alert mh-alert--high"' in html) is high

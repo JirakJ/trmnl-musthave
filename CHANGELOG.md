@@ -4,6 +4,15 @@ All notable changes to the trmnl-musthave server. Format: Keep a Changelog, vers
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-01
+
+### Fixed
+- **templates**: the alert strip without a `level` (ČHMÚ feed unavailable, or `show_none` with no alert) compared `nil >= 3`, which python-liquid 2.3.1 rejects with `LiquidTypeError`. The whole render failed, the server kept the last frame and the screen froze for as long as the feed was down (38 hours on the Raspberry Pi, 29–30 November). The comparison is now guarded.
+- **requirements**: `python-liquid` is capped below 3, which no longer has `Environment.from_string`; a fresh install would not render at all.
+
+### Added
+- **tests**: every preview scenario is rendered through the real Liquid engine in every layout, and CI runs the suite against python-liquid 2.3.1 (strict) and the newest 2.x. Template tests were static only, so this class of error could not be caught.
+
 ## [1.7.2] - 2026-11-12
 
 ### Fixed
@@ -89,7 +98,8 @@ All ten backlog issues (#8–#17). Package version in `musthave.__version__`, sh
 - Legacy BYOS server (`/api/setup`, `/api/display`, `/api/log`, `/screens/<name>`) compatible with the stock TRMNL firmware.
 - Collector for weather (Open-Meteo), Kick and Twitch live status without developer applications; Liquid templates for the four TRMNL layouts; TRMNL cloud push (webhook or authenticated data endpoint).
 
-[Unreleased]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.2...HEAD
+[Unreleased]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.3...HEAD
+[1.7.3]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/JirakJ/trmnl-musthave/compare/v1.6.0...v1.7.0

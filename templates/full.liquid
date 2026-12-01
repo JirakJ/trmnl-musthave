@@ -105,7 +105,7 @@ Proměnné: updated, battery_percent (odhad 1–100 nebo nil), weather{ok,temp,f
   </div>
 
   {% if alert and alert.hide != true %}
-  <div class="mh-alert{% if alert.level >= 3 %} mh-alert--high{% endif %}">
+  <div class="mh-alert{% if alert.level %}{% if alert.level >= 3 %} mh-alert--high{% endif %}{% endif %}">
     {% if alert.ok %}
       {% if alert.count > 0 %}
       <span class="mh-alert-tag">VÝSTRAHA · {{ alert.label }}</span>
