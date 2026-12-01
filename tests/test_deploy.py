@@ -239,3 +239,18 @@ def test_frame_offered_before_activation_does_not_count(world):
                                             "frame_shown": FRAME, "last_seen": old, "next_expected": None}]
     result = world["deployer"].deploy("v9.0.0", ack_timeout=0)
     assert result["device"]["state"] == "not-contacted" and "nepotvrdilo" in result["summary"]
+
+
+def test_requirements_install_finds_uv_outside_the_ssh_path(world, tmp_path, monkeypatch):
+    """Neinteraktivní ssh nemá ~/.local/bin v PATH; uv venv nemá pip, takže fallback na pip nasazení shodí."""
+    home = tmp_path / "home"
+    (home / ".local" / "bin").mkdir(parents=True)
+    uv = home / ".local" / "bin" / "uv"
+    uv.write_text(f'#!/bin/bash\necho "$@" > {home}/uv-args\n', encoding="utf-8")
+    uv.chmod(0o755)
+    deployer = world["deployer"]
+    plan = deployer.plan("v9.0.0")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    deployer.install_requirements(plan)
+    assert (home / "uv-args").read_text().split() == ["pip", "install", "-q", "-p", ".venv/bin/python", "-r", "requirements-server.txt"]

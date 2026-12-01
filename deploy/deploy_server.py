@@ -201,8 +201,10 @@ class Deployer:
 
     def install_requirements(self, plan: Plan) -> None:
         q = shlex.quote
-        self.remote.run(f"cd {q(plan.app)} && (command -v uv >/dev/null && uv pip install -q -p .venv/bin/python -r requirements-server.txt"
-                        f" || .venv/bin/python -m pip install -q -r requirements-server.txt)")
+        # neinteraktivní ssh nemá ~/.local/bin ani ~/.cargo/bin v PATH; venv z `uv venv` nemá pip, proto uv hledat i tam
+        self.remote.run(f'cd {q(plan.app)} && export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH" && '
+                        f"if command -v uv >/dev/null; then uv pip install -q -p .venv/bin/python -r requirements-server.txt;"
+                        f" else .venv/bin/python -m pip install -q -r requirements-server.txt; fi")
 
     def restart(self, plan: Plan) -> float:
         started = self.clock()
