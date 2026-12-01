@@ -40,6 +40,24 @@ def _regions_blob(frames: FrameStore, from_id: str, to_id: str) -> bytes | None:
     return encode_regions(old, new, rects)
 
 
+def device_log_entries(raw: bytes) -> list[str]:
+    """The firmware's stored log entries, one string per entry and never cut short.
+
+    After an outage this is the only record of what the device did while it could not reach the server,
+    so the whole body is kept (the request is already capped at 256 KiB). Entries go out one per line so
+    a long batch stays readable and under journald's line limit; a body that is not the expected
+    ``{"logs": [...]}`` is logged whole as it came.
+    """
+    text = raw.decode("utf-8", "replace")
+    try:
+        entries = json.loads(text)["logs"]
+    except (ValueError, TypeError, KeyError):
+        return [text]
+    if not isinstance(entries, list) or not entries:
+        return [text]
+    return [json.dumps(entry, ensure_ascii=False, separators=(",", ":")) for entry in entries]
+
+
 def make_server(
     frames: FrameStore,
     devices: DeviceRegistry,
@@ -284,7 +302,8 @@ def make_server(
             if path == "/admin" or path.startswith("/admin/"):
                 self._admin("POST", path, raw)
             elif path == "/api/log":
-                log.warning("device log (ID %s): %s", self.headers.get("ID"), raw[:500].decode("utf-8", "replace"))
+                for entry in device_log_entries(raw):
+                    log.warning("device log (ID %s): %s", self.headers.get("ID"), entry)
                 self._json(200, {"status": 200})
             elif path in ("/api/setup", "/api/display"):
                 self.do_GET()
