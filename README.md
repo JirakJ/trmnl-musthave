@@ -77,7 +77,7 @@ python3 -m musthave run --dry-run  # print the payload, send nothing
 python3 -m musthave fetch          # JSON only
 python3 -m musthave status         # devices on the account (needs TRMNL_USER_API_KEY)
 uv run --with pytest pytest -q     # tests (no network)
-uv run --with python-liquid preview/render.py --layout full   # local preview → preview/out.html
+uv run --with 'python-liquid<3' preview/render.py --layout full   # local preview → preview/out.html
 ```
 
 ## Rate limits

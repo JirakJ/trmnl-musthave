@@ -72,7 +72,7 @@ python3 -m musthave run --dry-run  # vypsat payload, nic neposílat
 python3 -m musthave fetch          # jen JSON
 python3 -m musthave status         # zařízení na účtu (potřebuje TRMNL_USER_API_KEY)
 uv run --with pytest pytest -q     # testy (bez sítě)
-uv run --with python-liquid preview/render.py --layout full   # lokální náhled → preview/out.html
+uv run --with 'python-liquid<3' preview/render.py --layout full   # lokální náhled → preview/out.html
 ```
 
 ## Limity TRMNL
