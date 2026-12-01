@@ -4,6 +4,11 @@ All notable changes to the trmnl-musthave server. Format: Keep a Changelog, vers
 
 ## [Unreleased]
 
+## [1.7.5] - 2026-12-01
+
+### Fixed
+- **server**: the log a device uploads to `/api/log` was cut at 500 characters, which kept barely one entry. It is the only record of what the device did while it could not reach the server, and after the 29 November outage the cut hid why the panel went silent for two days. The whole body is now logged, one line per stored entry.
+
 ## [1.7.4] - 2026-12-01
 
 ### Fixed
@@ -103,7 +108,8 @@ All ten backlog issues (#8–#17). Package version in `musthave.__version__`, sh
 - Legacy BYOS server (`/api/setup`, `/api/display`, `/api/log`, `/screens/<name>`) compatible with the stock TRMNL firmware.
 - Collector for weather (Open-Meteo), Kick and Twitch live status without developer applications; Liquid templates for the four TRMNL layouts; TRMNL cloud push (webhook or authenticated data endpoint).
 
-[Unreleased]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.4...HEAD
+[Unreleased]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.5...HEAD
+[1.7.5]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.4...v1.7.5
 [1.7.4]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.3...v1.7.4
 [1.7.3]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/JirakJ/trmnl-musthave/compare/v1.7.1...v1.7.2

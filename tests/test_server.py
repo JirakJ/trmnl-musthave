@@ -230,3 +230,30 @@ def test_ota_wait_does_not_count_phantom_refreshes(env):
         assert d["ota_wait"] is True and d["action"] == "none" and d["refresh_rate"] == 20
     st = env["devices"].get(MAC)
     assert st.partials_since_full == 0 and st.last_full_at is None and st.target_frame_id is None
+
+
+def test_device_log_is_kept_whole_one_line_per_entry(env, caplog):
+    """The device's stored log is the only record of an outage; it used to be cut at 500 characters."""
+    entries = [{"id": i, "message": "HTTP GET failed " + "x" * 400, "wake_reason": "timer", "battery_voltage": 3.33} for i in range(3)]
+    body = json.dumps({"logs": entries}).encode()
+    req = urllib.request.Request(env["base"] + "/api/log", data=body, method="POST", headers={"Content-Type": "application/json", "ID": MAC})
+    with caplog.at_level("WARNING", logger="musthave.server"):
+        with urllib.request.urlopen(req, timeout=5) as r:
+            assert r.status == 200
+    logged = [rec.getMessage() for rec in caplog.records if "device log" in rec.getMessage()]
+    assert len(logged) == 3
+    for entry, line in zip(entries, logged):
+        assert MAC in line
+        assert json.loads(line.split("): ", 1)[1]) == entry
+
+
+def test_device_log_that_is_not_the_expected_shape_is_logged_whole():
+    from musthave.server import device_log_entries
+
+    long = b"not json " + b"y" * 2000
+    assert device_log_entries(long) == [long.decode()]
+    assert device_log_entries(b'{"log":1}') == ['{"log":1}']
+    assert device_log_entries(b'{"logs":[]}') == ['{"logs":[]}']
+    assert device_log_entries(b"\xff\xfe") == ["\ufffd\ufffd"]
+    nested = b"[" * 100_000
+    assert device_log_entries(nested) == [nested.decode()]
